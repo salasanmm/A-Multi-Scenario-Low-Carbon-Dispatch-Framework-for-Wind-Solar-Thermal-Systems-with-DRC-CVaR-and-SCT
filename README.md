@@ -1,47 +1,7 @@
-﻿# Multi-Scenario Low-Carbon Dispatch Framework
+# Proposed Wind-Solar-Thermal UC-ED
 
-Python implementation of an IEEE 118-bus unit-commitment and economic-dispatch model with renewable scenarios, dynamic reserve requirements, CVaR risk control, stepwise carbon trading, and PTDF-based line-flow constraints.
+`proposed_core.py` implements the Proposed model used in the paper on low-carbon unit commitment and economic dispatch for wind-solar-thermal power systems. Based on the modified IEEE 118-bus system, it coordinates thermal-unit commitment with scenario-dependent dispatch, renewable-energy accommodation, dynamic reserve, transmission flows, CVaR risk control, and stepped carbon trading.
 
-## What is included
+The model uses three representative wind, PV, and load scenarios with probabilities 0.2, 0.6, and 0.2. Wind and PV are scaled by 0.8, 1.0, and 1.2; load is scaled by 1.05, 1.0, and 0.95. A common thermal-unit commitment is shared across scenarios, while dispatch and reserve decisions are optimized by scenario at 10-minute intervals. Network flows are represented by a PTDF matrix. Line-flow exceedances and reserve shortfalls are represented by penalized slack variables. The objective combines probability-weighted operating costs, risk-weighted CVaR (`alpha = 0.95`, `beta = 0.2`), and quota-based stepped carbon-trading cost.
 
-- `src/uc118/`: the reusable data-loading, optimization, scenario, runner, and post-processing modules.
-- `scripts/`: reproducible entry points for thermal, solar, multi-energy, innovation, and ablation runs.
-- `data/ieee118new/`: the input data required by the model.
-- `docs/`: file guide, MATLAB mapping, innovation-case notes, and ablation notes.
-
-Generated figures, solver results, logs, IDE metadata, and Python bytecode are intentionally excluded from this source release.
-
-## Requirements
-
-Python 3.10+ and a working Gurobi installation/license are required. Install the Python dependencies with:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-pip install -e .
-```
-
-## Examples
-
-Run one day as a quick smoke test:
-
-```powershell
-python -m uc118.runner --mode multienergy --start-day 1 --end-day 1 --time-limit 60
-```
-
-Run the main scenarios:
-
-```powershell
-python scripts/run_thermal.py
-python scripts/run_solar.py
-python scripts/run_multienergy.py
-python scripts/run_innovation.py
-```
-
-The solver writes generated CSV outputs to `results/`; that directory is ignored by Git.
-
-## License
-
-No license was added automatically. Add the license you want before redistributing the code under specific reuse terms.
+Model inputs comprise generator parameters, network and PTDF data, initial unit states, and baseline wind, PV, and load profiles. The code reports daily operating costs, emissions, VaR thresholds, and CVaR results in `daily_results.csv`.
